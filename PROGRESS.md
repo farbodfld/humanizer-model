@@ -7,6 +7,7 @@
 | 0 Setup | Done. Kaggle gives two T4 cards (14.6 GB each), fp16 works |
 | 1 Human texts | Done on Kaggle: 1,200 texts, identical to the laptop run. 30 texts read by hand, all ok |
 | 2 AI side and filters | Done: 1,028 pairs, 14.3% of the texts lost. After the final similarity limit: 1,005 pairs |
+| 3 Training test | Done: 0.6B full epoch and 8B for 12 steps, loss falls, adapters saved |
 
 ## Results
 
@@ -74,6 +75,18 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 - The checks also reject some good rewrites: 8/15/00 against August 15, 2000, "530" against 5:30, "US" against "United States". Fix before scaling up.
 - A few human texts are weak targets: spun or spam web text, and song lyrics in blogs. Filter these before scaling up.
 
+### Training test (Kaggle, one T4, 12 minutes, 0.21 h of quota)
+
+| Model | Steps | Validation loss before / after | Validation texts | Seconds per step | Peak memory | Adapter |
+|---|---|---|---|---|---|---|
+| Qwen3-0.6B-Base | 51 (one epoch) | 1.44 / 1.26 | 100 | 2.1 | 5.9 GB | 177 MB |
+| Qwen3-8B-Base | 12 (trial) | 1.14 / 1.05 | 30 | 21.7 | 11.6 GB | 714 MB |
+
+- One full epoch of the 8B model is 51 steps, about 18 minutes.
+- The 8B model generates 17 tokens/s, one text at a time.
+- Six validation outputs per model were read. After 12 steps the 8B model already rewrites, but it swapped one name in an email, dropped the greeting and the signature, and added extra text after the rewrite in 2 of 6 outputs.
+- The 0.6B model changes facts and invents text. It was only used to test the pipeline.
+
 ## Decisions
 
 - Yelp reviews are kept out of training as the unseen text type.
@@ -95,5 +108,5 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 
 ## Next step
 
-1. Get the result of `kaggle/04_train_pilot` (0.6B full epoch, 8B for 12 steps): time, memory, loss, samples.
-2. Phase 4: train the 8B model on the full pilot split.
+1. Phase 4: train the 8B model on the full pilot split. Proposal: up to 2 epochs, validation every quarter epoch, keep the best adapter. Estimate: 1 to 1.5 h of quota with sample generation.
+2. Phase 5: evaluate on the 102 test pairs.
