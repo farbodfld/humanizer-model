@@ -8,6 +8,7 @@
 | 1 Human texts | Done on Kaggle: 1,200 texts, identical to the laptop run. 30 texts read by hand, all ok |
 | 2 AI side and filters | Done: 1,028 pairs, 14.3% of the texts lost. After the final similarity limit: 1,005 pairs |
 | 3 Training test | Done: 0.6B full epoch and 8B for 12 steps, loss falls, adapters saved |
+| 4 Pilot training 8B | Done: 2 epochs, best adapter saved on Kaggle (private) |
 
 ## Results
 
@@ -87,6 +88,26 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 - Six validation outputs per model were read. After 12 steps the 8B model already rewrites, but it swapped one name in an email, dropped the greeting and the signature, and added extra text after the rewrite in 2 of 6 outputs.
 - The 0.6B model changes facts and invents text. It was only used to test the pipeline.
 
+### Pilot training of Qwen3-8B-Base (Kaggle, one T4, 62 minutes, 1.0 h of quota)
+
+- 801 pairs, 2 epochs, 102 steps, 42 minutes of setup and training, peak memory 11.8 GB.
+- Validation loss: 1.131 before, 0.982 after epoch 1, 0.977 after epoch 2. It never rose, but the second epoch added little. The best adapter is the last step.
+- The saved adapter was loaded again and wrote 3 candidates for each of the 102 validation texts (temperature 1.0, top-p 0.95).
+
+| Check against the AI input, 102 validation texts | First candidate |
+|---|---|
+| Numbers unchanged | 96.1% |
+| Names unchanged | 95.1% |
+| Changed quotes | 6 |
+| Nearly the same as the input | 4 |
+| Extra text or no end | 1 |
+| Passes all checks | 85 of 102 (93 of 102 with the best of 3 candidates) |
+
+- Weakest styles: opinion 11 of 16, web 12 of 17, news 11 of 15. Academic 20 of 20, email 18 of 19, blog 13 of 15.
+- Average word length: AI input 5.47, model 4.92, human 4.92. This shows a simpler style, it is not a detector result.
+- Read by hand: 24 outputs that passed the checks, and the 8 with number, name, length or extra-text flags. 2 of the 24 still had a clear meaning error the checks cannot see. Of the 8 flagged, 3 had serious errors (one invented most of the text), the others were small or harmless.
+- Not tested yet: detectors, the test part, and blind reading.
+
 ## Decisions
 
 - Yelp reviews are kept out of training as the unseen text type.
@@ -108,5 +129,8 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 
 ## Next step
 
-1. Phase 4: train the 8B model on the full pilot split. Proposal: up to 2 epochs, validation every quarter epoch, keep the best adapter. Estimate: 1 to 1.5 h of quota with sample generation.
-2. Phase 5: evaluate on the 102 test pairs.
+Phase 5, evaluation on the 102 test pairs:
+
+1. Write 3 candidates per text and keep the first one that passes the fact checks.
+2. Run Binoculars and Fast-DetectGPT on the AI input, the model output and the human text.
+3. Blind reading of 60 outputs by Farbod, and 60 outputs read for invented facts.
