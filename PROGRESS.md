@@ -30,6 +30,8 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 - Email keeps only blocks with a greeting and a signature, because EnronSent has no message separators.
 - At most 35% of emails are shorter than 80 words.
 
+- AI side uses four models: Qwen3-14B, Gemma 4 12B it, Ministral 3 8B Instruct, phi-4. Reserve: Granite 4.1 8B.
+
 ## Known gaps
 
 - Not yet run on Kaggle itself.
@@ -40,4 +42,4 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 
 1. Kaggle account, phone verification, `kaggle auth login`.
 2. Push the private notebook, download the output to `data/pilot/`, read 30 texts by hand.
-3. Choose the models for the AI side, then test each on about 20 texts to measure speed.
+3. Test each of the four AI-side models on 20 texts: does it fit on one T4, speed, quota use, output quality.

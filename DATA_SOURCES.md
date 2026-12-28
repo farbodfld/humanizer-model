@@ -27,7 +27,7 @@ Notes:
 
 **If the model is ever sold:** drop the blog corpus and review the original terms behind MAGE and RAID.
 
-## Models for the AI side (proposed, not approved or tested yet)
+## Models for the AI side (approved 2026-12-28, not tested yet)
 
 Licences read from each model card. All are open downloads without an access request.
 
