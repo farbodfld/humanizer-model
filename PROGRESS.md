@@ -36,6 +36,7 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 - Ministral adds introductions and markdown, and once invented the full name behind an abbreviation.
 - Prompt type c often turns the text into a report about its author ("The author believes ...").
 - The checks also reject good rewrites: 900am against 9:00 AM, curly against straight apostrophes, "Thanks" read as a name. The pass counts are therefore too low.
+- With the corrected checks the same 80 rewrites give: Gemma 17, phi-4 14, Ministral 13, Qwen 3 of 20.
 
 ## Decisions
 
@@ -54,6 +55,6 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 
 ## Next step
 
-1. Fix the prompts (stronger rewriting, first person kept in type c, plain text only) and the false rejections in the checks.
-2. Repeat the 20-text test.
+1. Get the result of the second 20-text test (new prompts and checks, pushed to Kaggle).
+2. Decide which models and prompt types to use.
 3. Build the AI side for all 1,200 texts, add the embedding similarity filter, report the rejection rate.

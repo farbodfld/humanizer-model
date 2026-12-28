@@ -10,14 +10,14 @@
 #   when asked. The results are downloaded as a zip file at the end.
 
 # %%
-import collections, difflib, glob, json, os, random, re, subprocess, sys, tarfile, time
+import collections, difflib, glob, json, os, random, re, statistics, subprocess, sys, tarfile, time, unicodedata
 from concurrent.futures import ThreadPoolExecutor
 
 import requests
 
 T0 = time.time()
 SEED = 20221130
-COLAB = "google.colab" in sys.modules
+COLAB = "google.colab" in sys.modules and not os.path.isdir("/kaggle/working")
 OUT = "/kaggle/working" if os.path.isdir("/kaggle/working") else "/content/results" if COLAB else os.environ["OUT_DIR"]
 TMP = os.environ.get("MODEL_TMP", "/tmp/models")
 PARALLEL = 4            # requests handled at once by each model
@@ -43,15 +43,20 @@ LLAMA_FILES = ["llama-b13753-bin-ubuntu-cuda-12.8-x64.tar.gz", "cudart-llama-b13
 
 # %%
 PER_STYLE = dict(web=4, email=4, blog=3, opinion=3, academic=3, news=3)
-KEEP = ("Keep every fact, number, date, name and direct quote exactly as it is. Do not add new information. "
-        "Keep about the same length. Reply with the rewritten text only.")
+KEEP = ("Rephrase every sentence: change the wording and the sentence structure clearly, do not only correct small errors. "
+        "Keep every fact, number, date and name, and copy direct quotes word for word. Keep the same point of view "
+        "(for example \"I\" stays \"I\"). Do not add information and do not explain abbreviations. Keep about the same "
+        "length. Reply with the rewritten text only, as plain text without markdown, title or introduction.")
 PROMPTS = {
     "a": "Rewrite the following text so that it is more polished and reads smoothly. " + KEEP + "\n\n{text}",
     "b": "Rewrite the following text in a formal and professional style. " + KEEP + "\n\n{text}",
-    "c1": "Summarise the following text as detailed bullet-point notes. Include every fact, number, date, name and "
-          "direct quote. Reply with the notes only.\n\n{text}",
-    "c2": "Write a well-structured {kind} of about {n} words from these notes. Use every fact, number, date, name and "
-          "quote exactly as given and add nothing else. Reply with the text only.\n\n{notes}",
+    "c1": "Turn the following text into detailed bullet-point notes. Include every fact, number, date and name. Write the "
+          "notes from the same point of view as the text (for example \"I\" stays \"I\"). Use quotation marks only where the "
+          "text has them. Reply with the notes only.\n\n{text}",
+    "c2": "Below are my notes for my own {kind}. Write the {kind} in about {n} words, from the same point of view as the "
+          "notes. Never write about \"the author\" or \"the writer\". Use every fact, number, date and name exactly as given, "
+          "add nothing else and do not explain abbreviations. Use quotation marks only where the notes have them. Reply "
+          "with the {kind} only, as plain text without markdown, title or introduction.\n\n{notes}",
 }
 KIND = dict(web="web article", email="email", blog="blog post", opinion="opinion post", academic="abstract", news="article")
 
@@ -76,44 +81,87 @@ def choose_texts():
 
 # %%
 UNITS = "zero one two three four five six seven eight nine ten eleven twelve".split()
-TALK = re.compile(r"^(sure|certainly|of course|here is|here's|here are)\b|rewritten (version|text)|as an ai|let me know if|"
+TALK = re.compile(r"^(sure|certainly|of course|here is|here's|here are)\b|rewritten (version|text)|as an ai\b|let me know if|"
                   r"^\W*(notes|revised|polished)\b.{0,30}:", re.I)
+VOICE = re.compile(r"\b(the|this) (author|writer|speaker|sender|narrator)\b", re.I)
+NOT_NAMES = set("thanks thank hey hi hello dear regards best sincerely team subject please also however edit re attn colleagues "
+                "mr mrs ms dr".split())
+
+
+def plain(t):
+    """Same characters on both sides, so that only real differences count."""
+    t = unicodedata.normalize("NFKC", t)
+    return t.translate(str.maketrans("‘’“”–—‑", "''\"\"---"))
+
+
+def clean(t):
+    """Remove an introduction line, separators and markdown that a model added around its answer."""
+    t = re.sub(r"<think>.*?</think>", "", t, flags=re.S).strip()
+    first, _, rest = t.partition("\n")
+    if rest.strip() and TALK.search(plain(first)) and re.search(r":\W*$", first):
+        t = rest.strip()
+    t = re.sub(r"^\s*(-{3,}|\*{3,})\s*$", "", t, flags=re.M)
+    t = re.sub(r"^#+ +", "", t, flags=re.M)
+    t = t.replace("**", "")
+    t = re.sub(r"(\*{1,3})(?=\S)([^*\n]+?)(?<=\S)\1", r"\2", t)
+    return re.sub(r"\n{3,}", "\n\n", t).strip()
 
 
 def numbers(t):
-    t = re.sub(r"\b(" + "|".join(UNITS) + r")\b", lambda m: str(UNITS.index(m[0].lower())), t, flags=re.I)
+    t = re.sub(r"\b(" + "|".join(UNITS) + r")\b", lambda m: str(UNITS.index(m[0].lower())), plain(t), flags=re.I)
+    t = re.sub(r"\b(\d{1,2}):?00(?=\s?[ap]\.?m)", r"\1", t, flags=re.I)  # 900am, 9:00 AM and 9 am are the same
     found = re.findall(r"\d+(?:[.,:]\d+)*", t)
     # "one" is mostly not a number ("one of them"), so a lone 1 is ignored
     return {x.replace(",", "") for x in found} - {"1", "0"}
 
 
+def words(t):
+    return re.sub(r"\W+", " ", plain(t)).strip().lower()
+
+
 def quotes(t):
-    t = t.replace("“", '"').replace("”", '"')
-    return {re.sub(r"\W+", " ", q).strip().lower() for q in re.findall(r'"([^"\n]{12,}?)"', t)}
+    # match every pair first, then drop short ones, so text between two quotes is not taken for a quote
+    return {words(q) for q in re.findall(r'"([^"\n]*)"', plain(t)) if len(q) >= 12}
 
 
 def names(t, nlp):
-    keep = {"PERSON", "ORG", "GPE", "LOC", "NORP", "FAC"}
-    return {w for e in nlp(t).ents if e.label_ in keep for w in re.findall(r"[A-Z][\w'’-]{2,}", e.text)}
+    keep, out = {"PERSON", "ORG", "GPE", "LOC", "NORP", "FAC"}, set()
+    for tok in nlp(plain(t)):
+        if tok.ent_type_ in keep and tok.pos_ == "PROPN" and re.match(r"[A-Z][\w-]{2,}", tok.text):
+            if tok.text.lower().strip("-") not in NOT_NAMES:
+                out.add(tok.text.lower().strip("-"))
+    return out
+
+
+def missing(found, text):
+    low = plain(text).lower()
+    low += " " + low.replace(" ", "")  # "Page Maker" and "PageMaker" are the same
+    return sorted(w for w in found if (w[:-1] if w.endswith("s") else w) not in low)  # Veteran's / Veterans
 
 
 def check(human, ai, nlp):
     bad = []
     if numbers(human) != numbers(ai):
         bad.append("numbers")
-    flat = re.sub(r"\W+", " ", ai).lower()
-    if any(q not in flat for q in quotes(human)):
+    if any(q not in words(ai) for q in quotes(human)):
         bad.append("quotes")
-    low_h, low_a = human.lower(), ai.lower()
-    if any(w.lower() not in low_a for w in names(human, nlp)) or any(w.lower() not in low_h for w in names(ai, nlp)):
-        bad.append("names")
+    if missing(names(human, nlp), ai):
+        bad.append("name_lost")
+    if missing(names(ai, nlp), human):
+        bad.append("name_added")
     if not 0.6 <= len(ai.split()) / len(human.split()) <= 1.6:
         bad.append("length")
-    if TALK.search(ai) or "<think>" in ai or "**" in ai:
+    if (TALK.search(plain(ai)) and not TALK.search(plain(human))) or "**" in ai:
         bad.append("assistant_talk_or_markdown")
-    if difflib.SequenceMatcher(None, human.split(), ai.split()).ratio() > 0.9:
+    if VOICE.search(ai) and not VOICE.search(human):
+        bad.append("changed_voice")
+    if overlap(human, ai) > 0.9:
         bad.append("almost_identical")
     return bad
+
+
+def overlap(human, ai):
+    return difflib.SequenceMatcher(None, plain(human).split(), plain(ai).split()).ratio()
 
 
 # %% [markdown]
@@ -201,7 +249,7 @@ def run_model(name, gpu, server, items):
         info |= dict(generate_s=round(s), tokens=sum(a[1] for a in answers), tokens_per_s=round(sum(a[1] for a in answers) / s, 1),
                      hours_for_1200=round(s / len(items) * 1200 / 3600, 2), gpu_memory_gb=gpu_memory(gpu),
                      cut_off=sum(a[2] == "length" for a in answers))
-        rows = [dict(id=x["id"], doc_id=x["doc_id"], style=x["style"], ai_text=a[0], human_text=x["human_text"],
+        rows = [dict(id=x["id"], doc_id=x["doc_id"], style=x["style"], ai_text=clean(a[0]), human_text=x["human_text"],
                      source=x["source"], generator=name, prompt_type=x["prompt_type"], temperature=x["temperature"])
                 for x, a in zip(items, answers)]
     except Exception as e:  # one broken model must not waste the run for the others
@@ -242,6 +290,8 @@ def main():
     for info, part in results:
         for r in part:
             r["rejected_for"] = check(r["human_text"], r["ai_text"], nlp)
+            r["overlap"] = round(overlap(r["human_text"], r["ai_text"]), 2)
+        info["median_overlap"] = statistics.median(r["overlap"] for r in part) if part else None
         info["passed"] = sum(not r["rejected_for"] for r in part)
         info["rejected_for"] = dict(collections.Counter(w for r in part for w in r["rejected_for"]))
         rows += part
