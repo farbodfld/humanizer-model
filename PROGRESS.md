@@ -4,7 +4,7 @@
 
 | Phase | State |
 |---|---|
-| 0 Setup | Folder, git, Kaggle CLI and login ready. Open: GPU check (pushed, waiting in the Kaggle queue) |
+| 0 Setup | Done. Kaggle gives two T4 cards (14.6 GB each), fp16 works |
 | 1 Human texts | Done on Kaggle: 1,200 texts, identical to the laptop run. 30 texts read by hand, all ok |
 
 ## Results
@@ -23,6 +23,20 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 - No 10-word sequence is shared with the private test set.
 - Email anonymisation is not perfect: a scan still showed a small number of real surnames.
 
+### Four-model test (Kaggle, 20 texts per model, 12 minutes, 0.22 h of quota including the GPU check)
+
+| Model | GPU memory | Tokens/s | Hours for 1,200 texts | Median word overlap with the original (prompts a, b) | Passed the checks |
+|---|---|---|---|---|---|
+| Qwen3-14B | 10.1 GB | 20.5 | 3.3 | 0.97 | 3 of 20 |
+| Gemma 4 12B it | 8.9 GB | 28.0 | 2.5 | 0.70 | 12 of 20 |
+| phi-4 | 10.6 GB | 18.5 | 3.5 | 0.57 | 13 of 20 |
+| Ministral 3 8B Instruct | 6.4 GB | 44.1 | 1.6 | 0.36 | 7 of 20 |
+
+- Qwen3-14B almost copies the text with the current prompts. It needs a stronger instruction.
+- Ministral adds introductions and markdown, and once invented the full name behind an abbreviation.
+- Prompt type c often turns the text into a report about its author ("The author believes ...").
+- The checks also reject good rewrites: 900am against 9:00 AM, curly against straight apostrophes, "Thanks" read as a name. The pass counts are therefore too low.
+
 ## Decisions
 
 - Yelp reviews are kept out of training as the unseen text type.
@@ -40,6 +54,6 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 
 ## Next step
 
-1. Get the GPU check result.
-2. Get the result of the four-model test on 20 texts (`kaggle/02_model_test`, pushed, waiting for a GPU): memory, speed, quota use, facts kept.
+1. Fix the prompts (stronger rewriting, first person kept in type c, plain text only) and the false rejections in the checks.
+2. Repeat the 20-text test.
 3. Build the AI side for all 1,200 texts, add the embedding similarity filter, report the rejection rate.
