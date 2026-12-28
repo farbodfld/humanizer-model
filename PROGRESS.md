@@ -6,6 +6,7 @@
 |---|---|
 | 0 Setup | Done. Kaggle gives two T4 cards (14.6 GB each), fp16 works |
 | 1 Human texts | Done on Kaggle: 1,200 texts, identical to the laptop run. 30 texts read by hand, all ok |
+| 2 AI side and filters | Done: 1,028 pairs, 14.3% of the texts lost. Final similarity limit to be confirmed |
 
 ## Results
 
@@ -53,6 +54,26 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 - The checks miss changes of meaning. Example: phi-4 turned "my mountain" into "the mountain that is my namesake" and passed. About half of the texts were read by hand, not all.
 - 20 texts per model is a small sample, so the pass counts are rough.
 
+### AI side of the pilot (Kaggle, 74 minutes, 1.2 h of quota)
+
+1,200 texts gave 1,028 pairs. 172 texts (14.3%) were rejected twice and are lost. First-try rejection was 33.2% (399 of 1,200).
+
+| Model | First-try rejection | Accepted pairs (with retries) | Median word overlap |
+|---|---|---|---|
+| Gemma 4 12B it | 19.0% | 369 | 0.40 |
+| Qwen3-14B | 26.0% | 323 | 0.58 |
+| phi-4 | 33.0% | 201 | 0.49 |
+| Ministral 3 8B Instruct | 55.0% | 135 | 0.31 |
+
+- Accepted pairs per style: academic 199, email 188, web 171, opinion 161, blog 157, news 152.
+- Main reasons on the first try: numbers 136, name lost 128, name added 90, quotes 82, low similarity 70.
+- Read by hand: the 50 lowest-similarity rewrites (all already rejected) and 58 accepted pairs.
+- Accepted pairs just above the 0.75 limit: 5 of 20 change the meaning, 4 of them from Ministral (of its 8). Random pairs above 0.82: 1 of 20 has a clear error.
+- Ministral between 0.82 and 0.95: 18 read, small additions but no reversed meaning.
+- Proposed final limit: 0.82 for Ministral, 0.75 for the others. That leaves 1,005 pairs.
+- The checks also reject some good rewrites: 8/15/00 against August 15, 2000, "530" against 5:30, "US" against "United States". Fix before scaling up.
+- A few human texts are weak targets: spun or spam web text, and song lyrics in blogs. Filter these before scaling up.
+
 ## Decisions
 
 - Yelp reviews are kept out of training as the unseen text type.
@@ -72,5 +93,5 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 
 ## Next step
 
-1. Get the result of `kaggle/03_build_pairs` (pushed to Kaggle on 2026-12-28) and report the rejection rate.
-2. Read about 50 borderline pairs to set the final similarity limit (0.75 for now).
+1. Confirm the similarity limit, then split by doc_id into 80% train, 10% validation, 10% test.
+2. Phase 3: write the QLoRA training notebook for Qwen3-8B-Base and make a short trial run before the full pilot training.
