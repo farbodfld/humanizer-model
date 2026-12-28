@@ -1,0 +1,47 @@
+# Humanizer model
+
+An English text rewriting model: AI-style text in, natural human-style text out, with facts, numbers and names unchanged.
+
+## Approach
+
+1. Collect real human text written before 30 Nov 2022 (the training target).
+2. Let several open-weight LLMs rewrite it in a typical AI style (the training input).
+3. Fine-tune Qwen3-8B-Base with QLoRA in the reverse direction.
+4. Evaluate fact preservation, naturalness and detector scores against the real human text.
+
+A 1,200-pair pilot comes first. It is scaled to about 20,000 pairs only if the pilot works.
+
+## Layout
+
+| Path | Content |
+|---|---|
+| `kaggle/01_pilot_human_texts/` | Collects 1,200 human texts, 200 for each of 6 styles. CPU only |
+| `scripts/build_notebook.py` | Builds the `.ipynb` from the `# %%` Python source |
+| `DATA_SOURCES.md` | Source, columns and licence of every dataset and model |
+| `PROGRESS.md` | Status, results, decisions, next step |
+
+`data/` stays local and is never committed.
+
+## Setup (Windows PowerShell, Python 3.11+)
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\kaggle.exe auth login
+```
+
+Edit the `.py` file, not the `.ipynb`, then rebuild:
+
+```powershell
+python scripts/build_notebook.py kaggle/01_pilot_human_texts/pilot_human_texts.py
+```
+
+Put your Kaggle username in `kernel-metadata.json`, check that `is_private` is `true`, then:
+
+```powershell
+.\.venv\Scripts\kaggle.exe kernels push -p kaggle/01_pilot_human_texts
+```
+
+## Limits
+
+Some sources allow non-commercial research only, see `DATA_SOURCES.md`. No detector result is guaranteed or permanent.

@@ -1,0 +1,6 @@
+# Only needed to run this notebook outside Kaggle.
+fsspec
+aiohttp
+pyarrow
+requests
+spacy>=3.8,<3.9
