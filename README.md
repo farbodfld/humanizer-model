@@ -19,6 +19,7 @@ A 1,200-pair pilot comes first. It is scaled to about 20,000 pairs only if the p
 | `kaggle/00_gpu_check/` | Checks that the GPU is visible |
 | `kaggle/02_model_test/` | Compares four open models on 20 texts: memory, speed, facts kept |
 | `kaggle/03_build_pairs/` | Rewrites the 1,200 texts with four models, filters the pairs, retries rejected ones once |
+| `kaggle/04_train_pilot/` | Splits the pairs and trains Qwen3 base models with QLoRA (test run for now) |
 | `scripts/build_notebook.py` | Builds the `.ipynb` from the `# %%` Python source |
 | `DATA_SOURCES.md` | Source, columns and licence of every dataset and model |
 | `PROGRESS.md` | Status, results, decisions, next step |

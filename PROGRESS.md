@@ -6,7 +6,7 @@
 |---|---|
 | 0 Setup | Done. Kaggle gives two T4 cards (14.6 GB each), fp16 works |
 | 1 Human texts | Done on Kaggle: 1,200 texts, identical to the laptop run. 30 texts read by hand, all ok |
-| 2 AI side and filters | Done: 1,028 pairs, 14.3% of the texts lost. Final similarity limit to be confirmed |
+| 2 AI side and filters | Done: 1,028 pairs, 14.3% of the texts lost. After the final similarity limit: 1,005 pairs |
 
 ## Results
 
@@ -70,7 +70,7 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 - Read by hand: the 50 lowest-similarity rewrites (all already rejected) and 58 accepted pairs.
 - Accepted pairs just above the 0.75 limit: 5 of 20 change the meaning, 4 of them from Ministral (of its 8). Random pairs above 0.82: 1 of 20 has a clear error.
 - Ministral between 0.82 and 0.95: 18 read, small additions but no reversed meaning.
-- Proposed final limit: 0.82 for Ministral, 0.75 for the others. That leaves 1,005 pairs.
+- Final limit: 0.82 for Ministral, 0.75 for the others. That leaves 1,005 pairs.
 - The checks also reject some good rewrites: 8/15/00 against August 15, 2000, "530" against 5:30, "US" against "United States". Fix before scaling up.
 - A few human texts are weak targets: spun or spam web text, and song lyrics in blogs. Filter these before scaling up.
 
@@ -85,6 +85,8 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 - The AI-side models run as 4-bit GGUF files in llama.cpp, two at a time, one per T4.
 
 - AI side for the 1,200 texts: all four models, prompt types a and b only (changed from the plan, which allowed up to 20% of type c). A rejected text gets one more try with Qwen3-14B or Gemma.
+- Split by doc_id inside each style: 801 train, 102 validation, 102 test. No shared documents and no shared 12-word sequence between train and the other parts.
+- Training uses Unsloth with the plain transformers Trainer instead of TRL, so the loss mask (human text only) is our own checked code.
 
 ## Known gaps
 
@@ -93,5 +95,5 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 
 ## Next step
 
-1. Confirm the similarity limit, then split by doc_id into 80% train, 10% validation, 10% test.
-2. Phase 3: write the QLoRA training notebook for Qwen3-8B-Base and make a short trial run before the full pilot training.
+1. Get the result of `kaggle/04_train_pilot` (0.6B full epoch, 8B for 12 steps): time, memory, loss, samples.
+2. Phase 4: train the 8B model on the full pilot split.

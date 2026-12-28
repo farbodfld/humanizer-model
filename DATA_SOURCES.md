@@ -40,3 +40,7 @@ Licences read from each model card. All are open downloads without an access req
 | Reserve: [ibm-granite/granite-4.1-8b](https://huggingface.co/ibm-granite/granite-4.1-8b) | 8.8B | Apache-2.0 |
 
 Filter only, not used to write text: [sentence-transformers/all-mpnet-base-v2](https://huggingface.co/sentence-transformers/all-mpnet-base-v2), Apache-2.0.
+
+## Models that are trained
+
+4-bit copies of the official base models, Apache-2.0: [unsloth/Qwen3-8B-Base-unsloth-bnb-4bit](https://huggingface.co/unsloth/Qwen3-8B-Base-unsloth-bnb-4bit) and, for the pipeline test only, [unsloth/Qwen3-0.6B-Base-unsloth-bnb-4bit](https://huggingface.co/unsloth/Qwen3-0.6B-Base-unsloth-bnb-4bit).
