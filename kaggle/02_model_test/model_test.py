@@ -3,7 +3,11 @@
 #
 # Questions: does each model fit on one T4, how fast is it, and does it keep the facts?
 # All models get the same 20 human texts, prompts and temperatures.
-# Two models run at the same time, one per GPU. Keep this notebook PRIVATE.
+# Each GPU runs one model at a time. Keep this notebook PRIVATE.
+#
+# - Kaggle: two T4 cards, the texts come from the first notebook.
+# - Colab: choose a T4 GPU runtime, press Run all, upload `pilot_human_texts.jsonl`
+#   when asked. The results are downloaded as a zip file at the end.
 
 # %%
 import collections, difflib, glob, json, os, random, re, subprocess, sys, tarfile, time
@@ -13,11 +17,17 @@ import requests
 
 T0 = time.time()
 SEED = 20221130
-OUT = "/kaggle/working" if os.path.isdir("/kaggle/working") else os.environ["OUT_DIR"]
+COLAB = "google.colab" in sys.modules
+OUT = "/kaggle/working" if os.path.isdir("/kaggle/working") else "/content/results" if COLAB else os.environ["OUT_DIR"]
 TMP = os.environ.get("MODEL_TMP", "/tmp/models")
 PARALLEL = 4            # requests handled at once by each model
 CTX_PER_REQUEST = 3072  # enough for a 400-word text, notes and the answer
 os.makedirs(TMP, exist_ok=True)
+os.makedirs(OUT, exist_ok=True)
+TEXTS = os.environ.get("TEXTS", "")
+if COLAB:  # ask for the file first, before any long download
+    from google.colab import files
+    TEXTS = "/content/" + next(iter(files.upload()))
 
 MODELS = {  # 4-bit GGUF files
     "Qwen3-14B": ("Qwen/Qwen3-14B-GGUF", "Qwen3-14B-Q4_K_M.gguf"),
@@ -47,7 +57,7 @@ KIND = dict(web="web article", email="email", blog="blog post", opinion="opinion
 
 
 def choose_texts():
-    path = glob.glob("/kaggle/input/**/pilot_human_texts.jsonl", recursive=True) or [os.environ.get("TEXTS", "")]
+    path = glob.glob("/kaggle/input/**/pilot_human_texts.jsonl", recursive=True) or [TEXTS]
     rows = [json.loads(x) for x in open(path[0], encoding="utf8")]
     rng, out = random.Random(SEED), []
     for style, k in PER_STYLE.items():
@@ -148,6 +158,12 @@ def gpu_memory(gpu):
     return round(int(q.stdout) / 1024, 1)
 
 
+def gpu_count():
+    q = subprocess.run(["nvidia-smi", "--query-gpu=index,name", "--format=csv,noheader"], capture_output=True, text=True)
+    print(q.stdout.strip(), flush=True)
+    return len(q.stdout.split("\n")) - 1
+
+
 def start_server(server, path, gpu, port, log):
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu))
     libs = {os.path.dirname(p) for p in glob.glob(f"{TMP}/llama/**/*.so*", recursive=True)}
@@ -205,11 +221,13 @@ def run_model(name, gpu, server, items):
 
 # %%
 def main():
-    items, server = choose_texts(), install_llama()
+    items, gpus = choose_texts(), gpu_count()
+    assert gpus, "no GPU visible: choose a T4 GPU runtime"
+    server = install_llama()
     print("ready after", round(time.time() - T0), "s", flush=True)
     order = list(MODELS)
-    with ThreadPoolExecutor(2) as ex:  # each GPU works through its own two models
-        lanes = list(ex.map(lambda g: [run_model(m, g, server, items) for m in order[g::2]], (0, 1)))
+    with ThreadPoolExecutor(gpus) as ex:  # each GPU works through its own share of the models
+        lanes = list(ex.map(lambda g: [run_model(m, g, server, items) for m in order[g::gpus]], range(gpus)))
     results = [x for lane in lanes for x in lane]
     print("GPU work finished after", round(time.time() - T0), "s", flush=True)
 
@@ -241,6 +259,9 @@ def main():
     print(json.dumps([i for i, _ in results], indent=2))
     failed = [i["model"] for i, _ in results if "error" in i]
     print("total", round(time.time() - T0), "s. Failed models:", failed or "none")
+    if COLAB:
+        import shutil
+        files.download(shutil.make_archive("/content/model_test_results", "zip", OUT))
 
 
 if __name__ == "__main__":
