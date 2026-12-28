@@ -27,7 +27,7 @@ Notes:
 
 **If the model is ever sold:** drop the blog corpus and review the original terms behind MAGE and RAID.
 
-## Models for the AI side (approved 2026-12-28, not tested yet)
+## Models for the AI side (approved and tested 2026-12-28)
 
 Licences read from each model card. All are open downloads without an access request.
 
@@ -38,3 +38,5 @@ Licences read from each model card. All are open downloads without an access req
 | [mistralai/Ministral-3-8B-Instruct-2512](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512) | 8.9B | Apache-2.0 |
 | [microsoft/phi-4](https://huggingface.co/microsoft/phi-4) | 14.7B | MIT |
 | Reserve: [ibm-granite/granite-4.1-8b](https://huggingface.co/ibm-granite/granite-4.1-8b) | 8.8B | Apache-2.0 |
+
+Filter only, not used to write text: [sentence-transformers/all-mpnet-base-v2](https://huggingface.co/sentence-transformers/all-mpnet-base-v2), Apache-2.0.

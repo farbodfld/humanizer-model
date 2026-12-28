@@ -63,6 +63,8 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 - AI side uses four models: Qwen3-14B, Gemma 4 12B it, Ministral 3 8B Instruct, phi-4. Reserve: Granite 4.1 8B.
 - The AI-side models run as 4-bit GGUF files in llama.cpp, two at a time, one per T4.
 
+- AI side for the 1,200 texts: all four models, prompt types a and b only (changed from the plan, which allowed up to 20% of type c). A rejected text gets one more try with Qwen3-14B or Gemma.
+
 ## Known gaps
 
 - Texts over 260 words are few, mainly in academic and email.
@@ -70,5 +72,5 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 
 ## Next step
 
-1. Confirm the proposal: all four models, prompt types a and b only, one retry with another model for rejected texts.
-2. Build the AI side for all 1,200 texts, add the embedding similarity filter, report the rejection rate. Estimate: 1.5 to 2 h of GPU quota.
+1. Get the result of `kaggle/03_build_pairs` (pushed to Kaggle on 2026-12-28) and report the rejection rate.
+2. Read about 50 borderline pairs to set the final similarity limit (0.75 for now).

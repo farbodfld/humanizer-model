@@ -1,0 +1,17 @@
+{
+  "id": "farbodfld/humanizer-03-build-pairs",
+  "title": "humanizer 03 build pairs",
+  "code_file": "build_pairs.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "farbodfld/humanizer-01-pilot-human-texts"
+  ],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}
