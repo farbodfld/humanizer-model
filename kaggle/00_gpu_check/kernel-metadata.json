@@ -1,0 +1,15 @@
+{
+  "id": "farbodfld/humanizer-00-gpu-check",
+  "title": "humanizer 00 gpu check",
+  "code_file": "gpu_check.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "false",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}

@@ -4,8 +4,8 @@
 
 | Phase | State |
 |---|---|
-| 0 Setup | Folder, git and Kaggle CLI ready. Open: Kaggle account, phone verification, login, GPU check |
-| 1 Human texts | Notebook written and tested on the laptop. Open: run on Kaggle, read 30 texts by hand |
+| 0 Setup | Folder, git, Kaggle CLI and login ready. Open: GPU check (pushed, waiting in the Kaggle queue) |
+| 1 Human texts | Done on Kaggle: 1,200 texts, identical to the laptop run. Open: read 30 texts by hand |
 
 ## Results
 
@@ -34,12 +34,11 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 
 ## Known gaps
 
-- Not yet run on Kaggle itself.
 - Texts over 260 words are few, mainly in academic and email.
 - The date of RAID wiki rows is not confirmed.
 
 ## Next step
 
-1. Kaggle account, phone verification, `kaggle auth login`.
-2. Push the private notebook, download the output to `data/pilot/`, read 30 texts by hand.
+1. Get the GPU check result.
+2. Read `data/pilot/read_by_hand_30.md` and mark each text ok or bad.
 3. Test each of the four AI-side models on 20 texts: does it fit on one T4, speed, quota use, output quality.
