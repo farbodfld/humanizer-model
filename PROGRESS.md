@@ -38,6 +38,21 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 - The checks also reject good rewrites: 900am against 9:00 AM, curly against straight apostrophes, "Thanks" read as a name. The pass counts are therefore too low.
 - With the corrected checks the same 80 rewrites give: Gemma 17, phi-4 14, Ministral 13, Qwen 3 of 20.
 
+### Second four-model test (same 20 texts, new prompts and checks, 12 minutes, 0.21 h of quota)
+
+| Model | Tokens/s | Hours for 1,200 texts | Median word overlap (all prompts) | Passed, test 1 rechecked | Passed, test 2 |
+|---|---|---|---|---|---|
+| Qwen3-14B | 20.5 | 3.3 | 0.63 | 3 of 20 | 18 of 20 |
+| Gemma 4 12B it | 27.9 | 2.5 | 0.49 | 17 of 20 | 19 of 20 |
+| phi-4 | 23.6 | 2.7 | 0.54 | 14 of 20 | 16 of 20 |
+| Ministral 3 8B Instruct | 59.4 | 1.2 | 0.28 | 13 of 20 | 11 of 20 |
+
+- Qwen3-14B no longer copies the text.
+- Ministral still changes direct quotes, drops names, and once invented numbers. The checks caught these.
+- Prompt type c is weak (12 rewrites only): Qwen and Gemma nearly copy (overlap about 0.85), phi-4 and Ministral turned an email into a template with "[Your Name]".
+- The checks miss changes of meaning. Example: phi-4 turned "my mountain" into "the mountain that is my namesake" and passed. About half of the texts were read by hand, not all.
+- 20 texts per model is a small sample, so the pass counts are rough.
+
 ## Decisions
 
 - Yelp reviews are kept out of training as the unseen text type.
@@ -55,6 +70,5 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 
 ## Next step
 
-1. Get the result of the second 20-text test (new prompts and checks, pushed to Kaggle).
-2. Decide which models and prompt types to use.
-3. Build the AI side for all 1,200 texts, add the embedding similarity filter, report the rejection rate.
+1. Confirm the proposal: all four models, prompt types a and b only, one retry with another model for rejected texts.
+2. Build the AI side for all 1,200 texts, add the embedding similarity filter, report the rejection rate. Estimate: 1.5 to 2 h of GPU quota.
