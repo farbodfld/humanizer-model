@@ -170,6 +170,21 @@ Each text was written from a one-sentence brief, then humanized with the same ad
 - 18 versions were read. Many are the notes glued together in short sentences, others invent content.
 - Likely reason, not proven: with a complete fact list the model has little freedom, and the content of the human text decides the score. More freedom means other facts, which would teach the humanizer to change facts.
 
+### Three rounds in a row: rejected (Kaggle, 36 minutes)
+
+The 90 LLM texts of the control test, rewritten 3 times with the same adapter. After each round the first candidate that passes the checks against the original is kept.
+
+| Measure | LLM text | Round 1 | Round 2 | Round 3 | Human |
+|---|---|---|---|---|---|
+| Binoculars, AUROC against human | 0.87 | 0.78 | 0.79 | 0.79 | 0.50 |
+| Fast-DetectGPT Falcon | 0.88 | 0.80 | 0.81 | 0.81 | 0.50 |
+| Fast-DetectGPT GPT-Neo | 0.77 | 0.76 | 0.76 | 0.77 | 0.50 |
+| Flagged at the published Binoculars limit | 71% | 48% | 49% | 51% | 9% |
+
+- All of the gain comes from round 1. Round 1 to round 3 shows no clear change on any detector (every 95% interval includes 0).
+- Median similarity to the original: 0.964, 0.949, 0.948. A changed text was found for 86, 88 and 88 of 90.
+- 10 texts were read after rounds 1 and 3. Two already had a false claim in round 1. Three got a new meaning error later (a past event became a future one, a wrong claim about standard methods, a garbled sentence). The automatic checks passed all of them.
+
 ## Decisions
 
 - Yelp reviews are kept out of training as the unseen text type.
@@ -192,6 +207,6 @@ Each text was written from a one-sentence brief, then humanized with the same ad
 ## Next step
 
 1. Blind reading of 30 pairs by Farbod (`data/pilot/evaluate/blind_test.html`, local only).
-2. Proposal: run the existing adapter 3 rounds in a row on the 90 LLM texts of the control test. The paper closest to this project reports that human scores rise over the rounds while meaning falls. Measure both after each round.
+2. Finish the comparison with an online humanizer on the private test texts (kernel 10).
 3. Then decide: more pairs of the old type, another training method (for example DPO), or stop. No scaling to 20,000 pairs before that.
 4. Known fixes: remove adult and spam texts, date and time formats in the checks, more news and web pairs.
