@@ -9,7 +9,7 @@
 | 2 AI side and filters | Done: 1,028 pairs, 14.3% of the texts lost. After the final similarity limit: 1,005 pairs |
 | 3 Training test | Done: 0.6B full epoch and 8B for 12 steps, loss falls, adapters saved |
 | 4 Pilot training 8B | Done: 2 epochs, best adapter saved on Kaggle (private) |
-| 5 Evaluation | Facts and detectors measured. Blind reading by Farbod is open |
+| 5 Evaluation | Facts and detectors measured. Blind reading done: no clear win |
 
 ## Results
 
@@ -118,7 +118,7 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 | At least one of 3 candidates passes all checks | - | 94 of 102. For the other 8 the app would return the input |
 | Clear fact or meaning errors, 60 chosen outputs read | - | 10 of 60, 4 of them in news |
 | Invented information among them | at most 3 of 60 | 4 of 60 |
-| Blind reading, 30 pairs | clearly better than the AI input | open |
+| Blind reading, 30 pairs | clearly better than the AI input | not met: 11 wins, 7 losses, 2 equal |
 | Detectors | more human than the AI input | not reached, see below |
 
 The reading was done by one reader only. The 60 outputs had already passed the automatic checks.
@@ -185,6 +185,20 @@ The 90 LLM texts of the control test, rewritten 3 times with the same adapter. A
 - Median similarity to the original: 0.964, 0.949, 0.948. A changed text was found for 86, 88 and 88 of 90.
 - 10 texts were read after rounds 1 and 3. Two already had a false claim in round 1. Three got a new meaning error later (a past event became a future one, a wrong claim about standard methods, a garbled sentence). The automatic checks passed all of them.
 
+### Blind reading: no clear win (30 pairs, one reader)
+
+The reader chose the more natural version without knowing the source.
+
+| Model output against | Model chosen | Other chosen | Equal |
+|---|---|---|---|
+| AI input (20 pairs) | 11 | 7 | 2 |
+| Human text (10 pairs) | 2 | 4 | 4 |
+
+- 11 against 7 can be chance (sign test p = 0.48). The target "clearly better" is not met.
+- Against the AI input: blog, news, opinion and web 10 wins, 2 losses, 2 equal. Email and academic 1 win, 5 losses. This split was made after seeing the answers and the groups are small, so it is a hint, not a result.
+- 6 of 10 times the model output was equal to or better than the human text.
+- The AI input here is a rewrite of human text, not a text written from scratch. Naturalness only: facts were not part of the question.
+
 ## Decisions
 
 - Yelp reviews are kept out of training as the unseen text type.
@@ -206,7 +220,7 @@ The 90 LLM texts of the control test, rewritten 3 times with the same adapter. A
 
 ## Next step
 
-1. Blind reading of 30 pairs by Farbod (`data/pilot/evaluate/blind_test.html`, local only).
+1. Copy test with invented statements and proposals (kernel 11), then decide which text types to add. Email and academic need attention first.
 2. Finish the comparison with an online humanizer on the private test texts (kernel 10).
 3. Then decide: more pairs of the old type, another training method (for example DPO), or stop. No scaling to 20,000 pairs before that.
 4. Known fixes: remove adult and spam texts, date and time formats in the checks, more news and web pairs.
