@@ -153,6 +153,23 @@ Each text was written from a one-sentence brief, then humanized with the same ad
 - Facts, first candidate: numbers unchanged 95.6%, names unchanged 84.4%. 86 of 90 texts have at least one candidate that passes all checks. Meaning was not read systematically here, only 6 samples.
 - In these samples the model mostly swaps words and keeps the sentence structure of the LLM text.
 
+### New input type, written from a fact list: rejected (Kaggle, 31 minutes, 0.52 h of quota)
+
+60 training texts, 2 versions each. A model listed all facts of the human text, then wrote its own text from the list only.
+
+| Check | Old rewrite | New input |
+|---|---|---|
+| Binoculars, AUROC against human | 0.52 | 0.53 |
+| Fast-DetectGPT Falcon | 0.51 | 0.54 |
+| Fast-DetectGPT GPT-Neo | 0.44 | 0.44 |
+| Versions that pass the automatic checks | not comparable, old pairs were already filtered | 71 of 120 |
+
+- The new input does not look more like LLM text to the detectors than the old one. Texts written from a one-sentence brief scored 0.77 to 0.88.
+- Fault in the prompt: 44 of 120 versions repeat the speaker line of the notes ("Nobody, to a writer, in a neutral mood"). The automatic checks did not catch this, so 71 is too high. Only 31 of 60 texts have a version without this fault that passes.
+- The fault does not explain the result: the 76 versions without it score 0.50, 0.51 and 0.42.
+- 18 versions were read. Many are the notes glued together in short sentences, others invent content.
+- Likely reason, not proven: with a complete fact list the model has little freedom, and the content of the human text decides the score. More freedom means other facts, which would teach the humanizer to change facts.
+
 ## Decisions
 
 - Yelp reviews are kept out of training as the unseen text type.
@@ -175,6 +192,6 @@ Each text was written from a one-sentence brief, then humanized with the same ad
 ## Next step
 
 1. Blind reading of 30 pairs by Farbod (`data/pilot/evaluate/blind_test.html`, local only).
-2. Proposal, needs approval because it changes the plan: build part of the training input in a new way. A model gets a list of the facts in the human text, not the text itself, and writes its own version. The human text stays the target. Test on about 60 texts first: do the facts survive, and do the detectors see the input as LLM text?
-3. If that works, a second pilot with mixed input. No scaling to 20,000 pairs before that.
+2. Proposal: run the existing adapter 3 rounds in a row on the 90 LLM texts of the control test. The paper closest to this project reports that human scores rise over the rounds while meaning falls. Measure both after each round.
+3. Then decide: more pairs of the old type, another training method (for example DPO), or stop. No scaling to 20,000 pairs before that.
 4. Known fixes: remove adult and spam texts, date and time formats in the checks, more news and web pairs.
