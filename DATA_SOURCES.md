@@ -44,3 +44,12 @@ Filter only, not used to write text: [sentence-transformers/all-mpnet-base-v2](h
 ## Models that are trained
 
 4-bit copies of the official base models, Apache-2.0: [unsloth/Qwen3-8B-Base-unsloth-bnb-4bit](https://huggingface.co/unsloth/Qwen3-8B-Base-unsloth-bnb-4bit) and, for the pipeline test only, [unsloth/Qwen3-0.6B-Base-unsloth-bnb-4bit](https://huggingface.co/unsloth/Qwen3-0.6B-Base-unsloth-bnb-4bit).
+
+## Detectors (evaluation only)
+
+| Detector | Code licence | Scoring models |
+|---|---|---|
+| [Binoculars](https://github.com/ahans30/Binoculars) | BSD-3-Clause | falcon-7b and falcon-7b-instruct (Apache-2.0) |
+| [Fast-DetectGPT](https://github.com/baoguangsheng/fast-detect-gpt) | MIT | the same Falcon pair, and gpt-neo-2.7B (MIT) as a second version |
+
+The formulas were rewritten in `kaggle/06_evaluate/` and checked against the published ones.
