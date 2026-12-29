@@ -1,6 +1,6 @@
 # Progress
 
-## Status (2026-12-28)
+## Status (2026-12-29)
 
 | Phase | State |
 |---|---|
@@ -9,6 +9,7 @@
 | 2 AI side and filters | Done: 1,028 pairs, 14.3% of the texts lost. After the final similarity limit: 1,005 pairs |
 | 3 Training test | Done: 0.6B full epoch and 8B for 12 steps, loss falls, adapters saved |
 | 4 Pilot training 8B | Done: 2 epochs, best adapter saved on Kaggle (private) |
+| 5 Evaluation | Facts and detectors measured. Blind reading by Farbod is open |
 
 ## Results
 
@@ -108,6 +109,34 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 - Read by hand: 24 outputs that passed the checks, and the 8 with number, name, length or extra-text flags. 2 of the 24 still had a clear meaning error the checks cannot see. Of the 8 flagged, 3 had serious errors (one invented most of the text), the others were small or harmless.
 - Not tested yet: detectors, the test part, and blind reading.
 
+### Evaluation on the 102 test texts (Kaggle, 27 minutes, 0.45 h of quota)
+
+| Check | Target | Result |
+|---|---|---|
+| Numbers unchanged, first candidate | 95% | 88.2% (12 flagged. About 4 are real errors, the rest are harmless changes such as "4th grade" for "fourth grade") |
+| Names unchanged, first candidate | 95% | 93.1% |
+| At least one of 3 candidates passes all checks | - | 94 of 102. For the other 8 the app would return the input |
+| Clear fact or meaning errors, 60 chosen outputs read | - | 10 of 60, 4 of them in news |
+| Invented information among them | at most 3 of 60 | 4 of 60 |
+| Blind reading, 30 pairs | clearly better than the AI input | open |
+| Detectors | more human than the AI input | not reached, see below |
+
+The reading was done by one reader only. The 60 outputs had already passed the automatic checks.
+
+Detectors, AUROC against the real human texts (0.5 = cannot tell apart, 1.0 = always finds the AI text):
+
+| Detector | AI input | Model output (chosen) |
+|---|---|---|
+| Binoculars (Falcon 7B pair) | 0.54 | 0.62 |
+| Fast-DetectGPT (Falcon 7B pair) | 0.54 | 0.62 |
+| Fast-DetectGPT (GPT-Neo 2.7B) | 0.44 | 0.57 |
+
+- These detectors cannot separate our AI input from human text. So they cannot show an improvement.
+- The model output looks slightly more like AI to them than the input. The difference is small but consistent.
+- Likely reason, not proven: our AI input is a rewrite of a human text, not a text that an LLM wrote on its own. Real users will bring the second kind.
+- The human scores fit the published values (Fast-DetectGPT human mean -0.07, our median 0.11), so the setup looks right, but there is no positive control yet.
+- One Falcon model ran in 8 bit because of memory, the published limits were made with bfloat16.
+
 ## Decisions
 
 - Yelp reviews are kept out of training as the unseen text type.
@@ -129,8 +158,6 @@ Full local test run of the notebook: 1,200 texts, 200 per style, about 1 minute,
 
 ## Next step
 
-Phase 5, evaluation on the 102 test pairs:
-
-1. Write 3 candidates per text and keep the first one that passes the fact checks.
-2. Run Binoculars and Fast-DetectGPT on the AI input, the model output and the human text.
-3. Blind reading of 60 outputs by Farbod, and 60 outputs read for invented facts.
+1. Blind reading of 30 pairs by Farbod (`data/pilot/evaluate/blind_test.html`, local only).
+2. Positive control: let the four models write about 100 texts from scratch on the same topics, score them, run the humanizer on them, score again.
+3. Go or no-go decision for scaling up. Known fixes before that: remove adult and spam texts, date and time formats in the checks, more news and web pairs, and training input that is closer to real LLM writing if the control confirms the reason above.

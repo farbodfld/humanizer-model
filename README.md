@@ -23,6 +23,8 @@ A 1,200-pair pilot comes first. It is scaled to about 20,000 pairs only if the p
 | `kaggle/05_train_8b/` | Trains Qwen3-8B-Base on the pilot pairs, keeps the best adapter, writes validation outputs |
 | `kaggle/06_evaluate/` | Writes outputs for the test texts and scores them with two AI-text detectors |
 | `scripts/check_outputs.py` | Counts changed numbers, names and quotes in the model outputs |
+| `scripts/detector_report.py` | Compares detector scores of AI input, model output and human text |
+| `scripts/make_blind_test.py` | Makes a page for blind reading |
 | `scripts/build_notebook.py` | Builds the `.ipynb` from the `# %%` Python source |
 | `DATA_SOURCES.md` | Source, columns and licence of every dataset and model |
 | `PROGRESS.md` | Status, results, decisions, next step |
