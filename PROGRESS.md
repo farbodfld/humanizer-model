@@ -137,6 +137,22 @@ Detectors, AUROC against the real human texts (0.5 = cannot tell apart, 1.0 = al
 - The human scores fit the published values (Fast-DetectGPT human mean -0.07, our median 0.11), so the setup looks right, but there is no positive control yet.
 - One Falcon model ran in 8 bit because of memory, the published limits were made with bfloat16.
 
+### Control test: 90 texts written from scratch by the four models (Kaggle, 37 minutes, 0.63 h of quota)
+
+Each text was written from a one-sentence brief, then humanized with the same adapter. AUROC against human text (0.5 = cannot tell apart):
+
+| Detector | LLM text | Model output (chosen) | 95% interval of the drop |
+|---|---|---|---|
+| Binoculars (Falcon 7B pair) | 0.87 | 0.78 | 0.04 to 0.13 |
+| Fast-DetectGPT (Falcon 7B pair) | 0.88 | 0.80 | 0.04 to 0.11 |
+| Fast-DetectGPT (GPT-Neo 2.7B) | 0.77 | 0.76 | -0.03 to 0.05, no clear change |
+
+- The detectors work: they find real LLM text, but they did not find our pilot input. So the pilot input is not like the text users will bring.
+- The model helps a little on real LLM text. At the published Binoculars limit 71% of the LLM texts are flagged, 48% of the outputs, 9% of the human texts.
+- Binoculars and Fast-DetectGPT with Falcon use the same models, so they count as one view. The second view (GPT-Neo) shows no clear gain.
+- Facts, first candidate: numbers unchanged 95.6%, names unchanged 84.4%. 86 of 90 texts have at least one candidate that passes all checks. Meaning was not read systematically here, only 6 samples.
+- In these samples the model mostly swaps words and keeps the sentence structure of the LLM text.
+
 ## Decisions
 
 - Yelp reviews are kept out of training as the unseen text type.
@@ -159,5 +175,6 @@ Detectors, AUROC against the real human texts (0.5 = cannot tell apart, 1.0 = al
 ## Next step
 
 1. Blind reading of 30 pairs by Farbod (`data/pilot/evaluate/blind_test.html`, local only).
-2. Positive control: let the four models write about 100 texts from scratch on the same topics, score them, run the humanizer on them, score again.
-3. Go or no-go decision for scaling up. Known fixes before that: remove adult and spam texts, date and time formats in the checks, more news and web pairs, and training input that is closer to real LLM writing if the control confirms the reason above.
+2. Proposal, needs approval because it changes the plan: build part of the training input in a new way. A model gets a list of the facts in the human text, not the text itself, and writes its own version. The human text stays the target. Test on about 60 texts first: do the facts survive, and do the detectors see the input as LLM text?
+3. If that works, a second pilot with mixed input. No scaling to 20,000 pairs before that.
+4. Known fixes: remove adult and spam texts, date and time formats in the checks, more news and web pairs.
