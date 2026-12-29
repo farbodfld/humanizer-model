@@ -1,0 +1,19 @@
+{
+  "id": "farbodfld/humanizer-10-own-texts",
+  "title": "humanizer 10 own texts",
+  "code_file": "own_texts.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "farbodfld/humanizer-own-texts-private"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "farbodfld/humanizer-05-train-8b"
+  ],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}
