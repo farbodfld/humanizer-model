@@ -27,6 +27,28 @@ Notes:
 
 **If the model is ever sold:** drop the blog corpus and review the original terms behind MAGE and RAID.
 
+## Candidates for the next training set (checked 2026-12-29, not used yet)
+
+Previews of real rows and the dataset cards were read. Nothing below is in the training data.
+
+| Source | What it is | Licence or terms | Verdict |
+|---|---|---|---|
+| [NSF award abstracts](https://huggingface.co/datasets/davidheineman/nsf-awards) | 525,420 research project summaries with start dates, 1960 to 2025 | US agency data, the copy states no licence. Confirm before use | Good for proposals. Keep awards before 30 Nov 2022. Third person, not a full proposal |
+| [Open Grants](https://www.ogrants.org/) | About 550 links to full grant proposals with a year | The site only links. Every PDF has its own licence | Best match for proposals, small, licence check per file |
+| [PERSUADE 2.0](https://zenodo.org/records/8221504) | More than 25,000 essays by US school students, grades 6 to 12, with a score | CC BY 4.0 | Good for essays. Only high scores, because many essays have language errors |
+| [BAWE](https://www.coventry.ac.uk/research/research-directories/current-projects/2015/british-academic-written-english-corpus-bawe/) | About 3,000 university assignments | Free for researchers, needs registration, non-commercial | Good match, only after registration and reading the conditions |
+| [EnronSent](https://wstyler.ucsd.edu/enronsent/) | Business email, already in use | Public domain | Take more |
+| [ARB](https://huggingface.co/datasets/giper45/ARB-Dataset) | Ready pairs: human news, web and story text with LLM rewrites | Apache-2.0 | Ready to use, but no formal text. The one preview pair read had invented content, so filter it |
+| [AitoHumanPair](https://huggingface.co/datasets/brograrnmer/AitoHumanPair) | Student essays with an LLM rewrite | MIT, no card, origin of the essays not stated | Only after the origin is known |
+| [HumanizerBench](https://huggingface.co/datasets/HumanizerBench/humanizerbench) | 3,087 rewrites by commercial humanizers with detector verdicts. Run by one of the tools it ranks | CC BY 4.0. The terms of at least two of the tools forbid training on their output | See below |
+| [IvyPanda copy](https://huggingface.co/datasets/qwedsacf/ivypanda-essays) | Essays from a paid essay site | No licence | Rejected |
+
+No large, clean and licensed collection of personal statements was found.
+
+HumanizerBench, 3,075 finished rewrites, our own count: 1,641 (53%) are human for GPTZero (score 0.5 or more). 39% of these change at least one number.
+547 are human for GPTZero, keep all numbers and names, have a similar length and a meaning score of 0.85 or more. 451 are left without the two tools whose terms forbid training,
+and 78 come from the tool that publishes the benchmark itself. The terms of the other tools were not checked yet.
+
 ## Models for the AI side (approved and tested 2026-12-28)
 
 Licences read from each model card. All are open downloads without an access request.
