@@ -1,0 +1,18 @@
+{
+  "id": "farbodfld/humanizer-07-scratch-control",
+  "title": "humanizer 07 scratch control",
+  "code_file": "scratch_control.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "farbodfld/humanizer-04-train-pilot",
+    "farbodfld/humanizer-05-train-8b"
+  ],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}
