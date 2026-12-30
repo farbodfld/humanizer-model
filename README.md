@@ -27,6 +27,7 @@ A 1,200-pair pilot comes first. It is scaled to about 20,000 pairs only if the p
 | `kaggle/09_three_rounds/` | Runs the LLM texts through the adapter three times and measures detectors and facts after each round |
 | `kaggle/10_own_texts/` | Compares the model with an online humanizer on private test texts (the texts are not in this repo) |
 | `kaggle/11_copy_test/` | Statements and proposals about invented people: how much does the model rewrite, with other style tags and shorter parts |
+| `kaggle/12_formal_human_texts/` | Collects 3,710 formal human texts: proposals, essays, business email. CPU only |
 | `scripts/check_outputs.py` | Counts changed numbers, names and quotes in the model outputs |
 | `scripts/detector_report.py` | Compares detector scores of AI input, model output and human text |
 | `scripts/fact_input_report.py` | Compares the fact-list input with the old rewrite: facts and detector scores |

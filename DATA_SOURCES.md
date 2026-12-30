@@ -45,6 +45,17 @@ Previews of real rows and the dataset cards were read. Nothing below is in the t
 
 No large, clean and licensed collection of personal statements was found.
 
+Used for the formal human texts (`kaggle/12_formal_human_texts/`, 2026-12-30). Real rows were printed first:
+
+| Source | Taken | Columns used | Licence |
+|---|---|---|---|
+| RIO journal, full grant proposals found through the Open Grants list | 300 pieces of 37 documents | article XML, body sections | CC BY 4.0, checked in every file |
+| NSF award abstracts, 2003 to 2021 | 1,250 | `awd_id`, `awd_min_amd_letter_date`, `dir_abbr`, `awd_abstract_narration` | NSF says most text on its website is not under copyright ([policy](https://www.nsf.gov/policies/reuse.jsp)). It does not name award abstracts |
+| PERSUADE 2.0, training file linked in the [official repository](https://github.com/scrosseye/persuade_corpus_2.0) | 1,080 pieces of 586 essays, scores 5 and 6 of 6 | `essay_id_comp`, `full_text`, `holistic_essay_score`, `prompt_name` | CC BY 4.0 |
+| EnronSent | 1,080 business messages | text | Public domain. Names, phones and addresses replaced |
+
+Left out: proposals on figshare (the API returned no licence) and PDF files (broken text).
+
 HumanizerBench, 3,075 finished rewrites, our own count: 1,641 (53%) are human for GPTZero (score 0.5 or more). 39% of these change at least one number.
 547 are human for GPTZero, keep all numbers and names, have a similar length and a meaning score of 0.85 or more. 451 are left without the two tools whose terms forbid training,
 and 78 come from the tool that publishes the benchmark itself. The terms of the other tools were checked on 2026-12-30:

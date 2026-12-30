@@ -1,0 +1,16 @@
+{
+  "id": "farbodfld/humanizer-12-formal-human-texts",
+  "title": "humanizer 12 formal human texts",
+  "code_file": "formal_human_texts.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "farbodfld/humanizer-01-pilot-human-texts"
+  ],
+  "model_sources": []
+}

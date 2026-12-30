@@ -222,6 +222,16 @@ The reader chose the more natural version without knowing the source.
 - Read by hand: 7 pairs, one per tool, mostly the first part. The automatic filter misses some meaning changes, for example "automation transforms the nature of labor rather than its volume" became "it does not make labor laborious". A stricter meaning check is needed before training.
 - 125 pairs are too few to be the main part. Nothing was trained on them yet.
 
+## Formal human texts (2026-12-30)
+
+- 3,710 new human texts: 1,550 proposals, 1,080 essays, 1,080 business emails. Collected on the laptop by streaming, no source file was stored. The Kaggle run of the same code is needed as input for the next notebook.
+- Median length: proposals 292 words, essays 236, emails 124.
+- No document of the pilot is used again and no 12-word sequence is shared with the private test texts.
+- 175 documents share a 12-word sequence with another document, so the split must keep such documents together.
+- Samples of every type were read. Problems found and fixed: several emails glued together, spelling and grammar mistakes in essays, very short proposal pieces. A few small mistakes and glued emails remain.
+- Most proposal texts are summaries in the third person. Essays are by school students and few topics cover most of them. There is still no human source for personal statements.
+- The copy test (kernel 11) was cancelled on Kaggle before it started, so it has no result.
+
 ## Known gaps
 
 - Texts over 260 words are few, mainly in academic and email.
@@ -229,7 +239,7 @@ The reader chose the more natural version without knowing the source.
 
 ## Next step
 
-1. Copy test with invented statements and proposals (kernel 11), then decide which text types to add. Email and academic need attention first.
+1. Write the AI side of the formal texts with the four models and filter the pairs (GPU).
 2. Check the meaning of the humanizer pairs with an LLM judge, sentence by sentence.
 3. Build about 5,000 pairs with human targets, more than half formal (proposals, essays, email). Then train with and without the humanizer pairs and compare. DPO comes after that.
 4. Known fixes: remove adult and spam texts, date and time formats in the checks, more news and web pairs.
