@@ -213,6 +213,15 @@ The reader chose the more natural version without knowing the source.
 - Split by doc_id inside each style: 801 train, 102 validation, 102 test. No shared documents and no shared 12-word sequence between train and the other parts.
 - Training uses Unsloth with the plain transformers Trainer instead of TRL, so the loss mask (human text only) is our own checked code.
 
+## Humanizer outputs as training data (2026-12-30)
+
+- Decision changed: filtered humanizer outputs may be used for training and should be a main part of the data. Before, they were not allowed.
+- Selection from HumanizerBench: 125 train and 31 test pairs. No topic is shared between the two. 22 personal statements in train, 6 in test.
+- The LLM text and the humanizer output share about 30% of their words in order (median). In our pilot training pairs it is 48%, so these pairs teach stronger rewriting. Median length is about 385 words, in the pilot 120.
+- GPTZero rates all of them human (that is the filter). Pangram has a verdict for 80 of the 156 and rates 38 of these human.
+- Read by hand: 7 pairs, one per tool, mostly the first part. The automatic filter misses some meaning changes, for example "automation transforms the nature of labor rather than its volume" became "it does not make labor laborious". A stricter meaning check is needed before training.
+- 125 pairs are too few to be the main part. Nothing was trained on them yet.
+
 ## Known gaps
 
 - Texts over 260 words are few, mainly in academic and email.
@@ -221,6 +230,6 @@ The reader chose the more natural version without knowing the source.
 ## Next step
 
 1. Copy test with invented statements and proposals (kernel 11), then decide which text types to add. Email and academic need attention first.
-2. Finish the comparison with an online humanizer on the private test texts (kernel 10).
-3. Then decide: more pairs of the old type, another training method (for example DPO), or stop. No scaling to 20,000 pairs before that.
+2. Check the meaning of the humanizer pairs with an LLM judge, sentence by sentence.
+3. Build about 5,000 pairs with human targets, more than half formal (proposals, essays, email). Then train with and without the humanizer pairs and compare. DPO comes after that.
 4. Known fixes: remove adult and spam texts, date and time formats in the checks, more news and web pairs.

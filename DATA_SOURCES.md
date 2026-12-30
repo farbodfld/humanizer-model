@@ -47,7 +47,19 @@ No large, clean and licensed collection of personal statements was found.
 
 HumanizerBench, 3,075 finished rewrites, our own count: 1,641 (53%) are human for GPTZero (score 0.5 or more). 39% of these change at least one number.
 547 are human for GPTZero, keep all numbers and names, have a similar length and a meaning score of 0.85 or more. 451 are left without the two tools whose terms forbid training,
-and 78 come from the tool that publishes the benchmark itself. The terms of the other tools were not checked yet.
+and 78 come from the tool that publishes the benchmark itself. The terms of the other tools were checked on 2026-12-30:
+
+| Tool terms on training with the output | Tools | Used |
+|---|---|---|
+| Nothing against it in the terms | StealthWriter, HIX, Rephrasy, Humbot, Ryne, UnAIMyText | Yes |
+| Not for competing products, but the tool itself publishes these outputs under CC BY 4.0 | WriteHuman | Yes |
+| Not for competing products or models | Clever AI Humanizer, Grammarly | No |
+| Forbidden | Phrasly, Super Humanizer, StealthGPT, Undetectable | No |
+| Terms could not be read | Humanize AI Pro, AI Humanize io, Walter Writes, SupWriter, StealthBypass | Not until read |
+
+Solvely (not in this dataset) keeps the ownership of its outputs, so they are not used for training.
+
+`scripts/select_humanizer_pairs.py` keeps 156 pairs from the allowed tools: 125 train and 31 test, without a shared topic. 145 more pass the same filter but wait for the terms.
 
 ## Models for the AI side (approved and tested 2026-12-28)
 
