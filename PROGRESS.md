@@ -232,6 +232,14 @@ The reader chose the more natural version without knowing the source.
 - Most proposal texts are summaries in the third person. Essays are by school students and few topics cover most of them. There is still no human source for personal statements.
 - The copy test (kernel 11) was cancelled on Kaggle before it started, so it has no result.
 
+## AI side of the formal texts (kernel 13, started 2026-12-30)
+
+- In the pilot, 21% of the training pairs shared more than 60% of their words in order. This is one likely reason why the model copies. Such pairs are now rejected.
+- Half of the texts use a new prompt that asks the model to write its own version. The other half use the two old prompts.
+- Different ways to write a date or time no longer count as an error. The meaning of long texts is compared at the beginning and at the end.
+- In the same run two models look for meaning changes in the 156 humanizer pairs.
+- Estimate: 6 to 8 hours of GPU quota. The copy test is not repeated, the next trained model is measured instead.
+
 ## Known gaps
 
 - Texts over 260 words are few, mainly in academic and email.
@@ -239,7 +247,7 @@ The reader chose the more natural version without knowing the source.
 
 ## Next step
 
-1. Write the AI side of the formal texts with the four models and filter the pairs (GPU).
-2. Check the meaning of the humanizer pairs with an LLM judge, sentence by sentence.
+1. Check the new pairs (kernel 13) by hand and set the final limits.
+2. Remove humanizer pairs with a changed meaning.
 3. Build about 5,000 pairs with human targets, more than half formal (proposals, essays, email). Then train with and without the humanizer pairs and compare. DPO comes after that.
 4. Known fixes: remove adult and spam texts, date and time formats in the checks, more news and web pairs.

@@ -1,0 +1,19 @@
+{
+  "id": "farbodfld/humanizer-13-build-formal-pairs",
+  "title": "humanizer 13 build formal pairs",
+  "code_file": "build_formal_pairs.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "farbodfld/humanizer-benchmark-pairs"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "farbodfld/humanizer-12-formal-human-texts"
+  ],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}
