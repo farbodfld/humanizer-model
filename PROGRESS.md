@@ -240,6 +240,11 @@ The reader chose the more natural version without knowing the source.
 - In the same run two models look for meaning changes in the 156 humanizer pairs.
 - Estimate: 6 to 8 hours of GPU quota. The copy test is not repeated, the next trained model is measured instead.
 
+- No GPU on Kaggle so far. The first run waited 16 hours in the queue and was cancelled. On 2026-12-31 it was sent again and also started by hand in the browser. The page showed queue position 2082, and the same number 7 hours later. No GPU quota was used.
+- Backup: the same notebook now also runs on free Colab with one T4. `scripts/make_colab_folder.py` makes the folder for Google Drive. Results are copied to Drive every two minutes and the next session continues from there.
+- Tested on the laptop with a fake model server: Colab mode, a cut-off with an empty disk, a failing Drive copy, and the Kaggle mode as before. Not tested: a real Colab session.
+- The first run that gets a GPU is kept, the others are stopped.
+
 ## Training with and without humanizer pairs (code ready 2026-12-31, not started)
 
 - `scripts/make_training_set.py` joins pilot, formal and humanizer pairs. Pilot and humanizer splits stay as they are. New: 40 validation and 40 test pairs for each formal style, split by document.

@@ -11,23 +11,31 @@
 #
 # Every answer is saved at once. A run that was cut off continues from `raw_answers.jsonl` when the notebook is started again.
 #
-# Two T4 cards. Keep this notebook PRIVATE.
+# Kaggle: two T4 cards. Colab: one T4, with the folder `humanizer_13` in Google Drive (made by `scripts/make_colab_folder.py`).
+# On Colab all results are copied to that folder every two minutes. Keep this notebook PRIVATE.
 
 # %%
-import collections, difflib, glob, json, os, random, re, statistics, subprocess, sys, tarfile, threading, time, unicodedata
+import collections, difflib, glob, json, os, random, re, shutil, statistics, subprocess, sys, tarfile, threading, time, unicodedata
 from concurrent.futures import ThreadPoolExecutor
 
 import requests
 
 T0 = time.time()
 SEED = 20221130
+DRIVE = os.environ.get("DRIVE_DIR", "")  # permanent folder, only used on Colab
+if os.path.isdir("/content") and not os.path.isdir("/kaggle/working"):
+    from google.colab import drive
+    drive.mount("/content/drive")
+    DRIVE = "/content/drive/MyDrive/humanizer_13"
+    assert os.path.isdir(DRIVE), "the folder humanizer_13 is not in the main folder of Google Drive"
+    os.environ["OUT_DIR"] = "/content/out"
 OUT = "/kaggle/working" if os.path.isdir("/kaggle/working") else os.environ["OUT_DIR"]
 TMP = os.environ.get("MODEL_TMP", "/tmp/models")
 PARALLEL = 8             # requests handled at once by each model
 CTX_PER_REQUEST = 2816   # longest text is about 900 tokens, twice, plus the prompt
 MAX_TOKENS = 1200
 MAX_OVERLAP = 0.6        # share of equal words in order
-MAX_HOURS = 8.0          # after this no new request is sent, to protect the weekly GPU quota
+MAX_HOURS = 11.0 if DRIVE else 8.0  # after this no new request is sent. On Kaggle it protects the weekly GPU quota
 MIN_SIMILARITY = 0.75    # low first limit, the final one is set after reading borderline pairs
 os.makedirs(TMP, exist_ok=True)
 os.makedirs(OUT, exist_ok=True)
@@ -70,7 +78,7 @@ PROMPTS = {
 
 
 def read(name, variable):
-    path = glob.glob(f"/kaggle/input/**/{name}", recursive=True) or [os.environ[variable]]
+    path = glob.glob(f"/kaggle/input/**/{name}", recursive=True) or glob.glob(f"{DRIVE or OUT}/{name}") or [os.environ[variable]]
     return [json.loads(x) for x in open(path[0], encoding="utf8")]
 
 
@@ -343,7 +351,10 @@ def key(r):
 def load_done():
     """Read the saved answers, from this session or from an attached output. A half-written last line is skipped."""
     here = f"{OUT}/raw_answers.jsonl"
-    for path in glob.glob("/kaggle/input/**/raw_answers.jsonl", recursive=True) + [here] * os.path.exists(here):
+    earlier = glob.glob("/kaggle/input/**/raw_answers.jsonl", recursive=True)
+    if DRIVE:
+        earlier += sorted(glob.glob(f"{DRIVE}/raw_answers*.jsonl"))
+    for path in earlier + [here] * os.path.exists(here):
         for line in open(path, encoding="utf8"):
             try:
                 r = json.loads(line)
@@ -353,6 +364,26 @@ def load_done():
     with open(here, "w", encoding="utf8") as f:
         f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in DONE.values())
     print(len(DONE), "answers from an earlier run", flush=True)
+
+
+def copy_to_drive():
+    """Copy new or changed results. A finished copy replaces the old one, so a cut-off copy cannot damage it."""
+    for path in glob.glob(f"{OUT}/*"):
+        target = f"{DRIVE}/{os.path.basename(path)}"
+        with SAVE:  # no answer is written while the file is read
+            data = open(path, "rb").read()
+        if not os.path.exists(target) or os.path.getsize(target) != len(data) or open(target, "rb").read() != data:
+            with open(target + ".part", "wb") as f:
+                f.write(data)
+            shutil.move(target + ".part", target)
+
+
+def keep_copying(stop, every=120):
+    while not stop.wait(every):
+        try:
+            copy_to_drive()
+        except OSError as e:  # try again next time
+            print("copy to Drive failed:", e, flush=True)
 
 
 def answer(port, item):
@@ -440,9 +471,24 @@ def save(name, rows):
 
 
 def main():
+    load_done()
+    if not DRIVE:
+        return build()
+    stop = threading.Event()
+    copier = threading.Thread(target=keep_copying, args=(stop,), daemon=True)
+    copier.start()
+    try:
+        build()
+    finally:
+        stop.set()
+        copier.join()
+        copy_to_drive()
+        print("results are in", DRIVE, flush=True)
+
+
+def build():
     items, gpus = load_items(), gpu_count()
     assert gpus, "no GPU visible"
-    load_done()
     nlp, embed = load_nlp(), load_embedder()
     v = embed(["The cat sleeps.", "A cat is sleeping.", "Taxes rose in 1998."])  # fail now, not after an hour of GPU work
     assert (v[0] * v[1]).sum() > (v[0] * v[2]).sum(), "embedding model does not work"
