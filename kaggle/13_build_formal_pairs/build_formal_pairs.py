@@ -9,6 +9,8 @@
 # - Different ways to write the same date or time are no longer an error.
 # - Two models also look for meaning changes in the humanizer pairs.
 #
+# Every answer is saved at once. A run that was cut off continues from `raw_answers.jsonl` when the notebook is started again.
+#
 # Two T4 cards. Keep this notebook PRIVATE.
 
 # %%
@@ -331,15 +333,46 @@ def rewrite(port, item):
 
 
 SAVE = threading.Lock()
+DONE = {}  # answers of an earlier run that was cut off
+
+
+def key(r):
+    return r["id"], r["generator"], r["prompt_type"], r["attempt"]
+
+
+def load_done():
+    """Read the saved answers, from this session or from an attached output. A half-written last line is skipped."""
+    here = f"{OUT}/raw_answers.jsonl"
+    for path in glob.glob("/kaggle/input/**/raw_answers.jsonl", recursive=True) + [here] * os.path.exists(here):
+        for line in open(path, encoding="utf8"):
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            DONE[key(r)] = r
+    with open(here, "w", encoding="utf8") as f:
+        f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in DONE.values())
+    print(len(DONE), "answers from an earlier run", flush=True)
+
+
+def answer(port, item):
+    row = rewrite(port, item)
+    if row["ai_text"]:
+        with SAVE, open(f"{OUT}/raw_answers.jsonl", "a", encoding="utf8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    return row
 
 
 def run_model(name, gpu, server, items):
     repo, file = MODELS[name]
     attempt = items[0]["attempt"] if items else 0
-    path, port, info = f"{TMP}/{file}", 8080 + gpu, dict(model=name, gpu=gpu, attempt=attempt, texts=len(items))
+    old = [DONE[key(x)] for x in items if key(x) in DONE]
+    items = [x for x in items if key(x) not in DONE]
+    path, port = f"{TMP}/{file}", 8080 + gpu
+    info = dict(model=name, gpu=gpu, attempt=attempt, texts=len(items), from_earlier_run=len(old))
     log_path, proc, rows = f"{OUT}/server_{name}_{attempt}.log", None, []
     if not items:
-        return info, rows
+        return info, old
     try:
         t = time.time()
         download(f"https://huggingface.co/{repo}/resolve/main/{file}", path)
@@ -358,7 +391,7 @@ def run_model(name, gpu, server, items):
         info["prepare_s"] = round(time.time() - t)
         t = time.time()
         with ThreadPoolExecutor(PARALLEL) as ex:
-            rows = list(ex.map(lambda x: rewrite(port, x), items))
+            rows = list(ex.map(lambda x: answer(port, x), items))
         s = max(time.time() - t, 0.001)
         info |= dict(generate_s=round(s), tokens_per_s=round(sum(r["tokens"] for r in rows) / s, 1), gpu_memory_gb=gpu_memory(gpu))
     except Exception as e:  # one broken model must not waste the run for the others
@@ -371,10 +404,8 @@ def run_model(name, gpu, server, items):
         if os.path.exists(path):
             os.remove(path)
     info["no_answer"] = sum(not r["ai_text"] for r in rows)
-    with SAVE, open(f"{OUT}/raw_answers.jsonl", "a", encoding="utf8") as f:  # nothing is lost if a later step fails
-        f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
     print(round(time.time() - T0), "s", info, flush=True)
-    return info, rows
+    return info, old + rows
 
 
 def run_round(names, items, gpus, server):
@@ -411,7 +442,7 @@ def save(name, rows):
 def main():
     items, gpus = load_items(), gpu_count()
     assert gpus, "no GPU visible"
-    open(f"{OUT}/raw_answers.jsonl", "w").close()
+    load_done()
     nlp, embed = load_nlp(), load_embedder()
     v = embed(["The cat sleeps.", "A cat is sleeping.", "Taxes rose in 1998."])  # fail now, not after an hour of GPU work
     assert (v[0] * v[1]).sum() > (v[0] * v[2]).sum(), "embedding model does not work"
