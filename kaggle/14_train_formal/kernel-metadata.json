@@ -1,0 +1,19 @@
+{
+  "id": "farbodfld/humanizer-14-train-formal",
+  "title": "humanizer 14 train formal",
+  "code_file": "train_formal.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "farbodfld/humanizer-training-set"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "farbodfld/humanizer-05-train-8b"
+  ],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}

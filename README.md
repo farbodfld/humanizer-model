@@ -29,10 +29,12 @@ A 1,200-pair pilot comes first. It is scaled to about 20,000 pairs only if the p
 | `kaggle/11_copy_test/` | Statements and proposals about invented people: how much does the model rewrite, with other style tags and shorter parts |
 | `kaggle/12_formal_human_texts/` | Collects 3,710 formal human texts: proposals, essays, business email. CPU only |
 | `kaggle/13_build_formal_pairs/` | Rewrites the formal texts with four models, filters the pairs and checks the meaning of the humanizer pairs |
+| `kaggle/14_train_formal/` | Trains Qwen3-8B-Base with and without the humanizer pairs, one run on each card, and writes candidates for held-out texts |
 | `scripts/check_outputs.py` | Counts changed numbers, names and quotes in the model outputs |
 | `scripts/detector_report.py` | Compares detector scores of AI input, model output and human text |
 | `scripts/fact_input_report.py` | Compares the fact-list input with the old rewrite: facts and detector scores |
 | `scripts/rounds_report.py` | Detector scores, similarity and fact checks after each rewriting round |
+| `scripts/make_training_set.py` | Joins all pairs into one training set, splits it by document and stops if a held-out or private text is in the training part |
 | `scripts/select_humanizer_pairs.py` | Selects the best commercial humanizer outputs as training pairs and splits them by topic |
 | `scripts/make_blind_test.py` | Makes a page for blind reading |
 | `scripts/build_notebook.py` | Builds the `.ipynb` from the `# %%` Python source |

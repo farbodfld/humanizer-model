@@ -240,6 +240,16 @@ The reader chose the more natural version without knowing the source.
 - In the same run two models look for meaning changes in the 156 humanizer pairs.
 - Estimate: 6 to 8 hours of GPU quota. The copy test is not repeated, the next trained model is measured instead.
 
+## Training with and without humanizer pairs (code ready 2026-12-31, not started)
+
+- `scripts/make_training_set.py` joins pilot, formal and humanizer pairs. Pilot and humanizer splits stay as they are. New: 40 validation and 40 test pairs for each formal style, split by document.
+- Pilot training pairs that share more than 60% of their words with the input are left out (165 of 801).
+- `kaggle/14_train_formal/` trains two models at the same time, one on each T4: without humanizer pairs, and with them (each used 3 times). The first run repeats long human pairs instead, so both have the same number of steps.
+- Both models and the pilot model then write 3 candidates for the same 127 held-out texts. 31 of them were written from scratch by an LLM, which is the real use.
+- Personal statements use the style tag of essays, because 22 pairs are too few for a tag of their own.
+- Tested on the laptop with mock pairs, the real tokenizer and fake training libraries: planted leaks are caught, the split is the same in every run, one failing run does not stop the other, both time limits work. Not tested: the real training on a GPU, its memory and its speed.
+- Estimate: about 4 to 5 hours of GPU quota for everything, stop limit for training 5 hours and for writing 7 hours.
+
 ## Known gaps
 
 - Texts over 260 words are few, mainly in academic and email.
